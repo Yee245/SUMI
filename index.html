@@ -1198,6 +1198,22 @@
     border-color: rgba(228, 222, 201, 0.72);
     color: #fff;
   }
+  #audio-boot-skip-hint {
+    position: absolute;
+    bottom: calc(max(28px, env(safe-area-inset-bottom)) + 44px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(460px, 86vw);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: rgba(228, 222, 201, 0.58);
+    display: none;
+    pointer-events: none;
+    user-select: none;
+  }
+  #audio-boot-skip-hint.visible { display: block; }
 
   /* Pure small text Now Playing indicator (top-right, zero box/border) */
   #now-playing-text {
@@ -1855,6 +1871,10 @@
           <div class="sh-opt-label" data-i18n="opt_lang">語言 / Language</div>
           <div class="sh-opt-val" id="opt-lang-val">繁體中文</div>
         </div>
+        <div class="sh-opt-row" id="opt-ui-mode">
+          <div class="sh-opt-label" data-i18n="opt_ui_mode">介面模式</div>
+          <div class="sh-opt-val" id="opt-ui-mode-val">電腦版</div>
+        </div>
         <div class="sh-opt-row" id="opt-brightness">
           <div class="sh-opt-label" data-i18n="opt_bright">亮度</div>
           <div class="sh-opt-val"><div class="sh-seg-bar" id="opt-bright-bar"></div></div>
@@ -1901,6 +1921,7 @@
       <div class="acb-loader-fill" id="audio-boot-fill"></div>
     </div>
     <div class="acb-loader-pct" id="audio-boot-pct">0%</div>
+    <div id="audio-boot-skip-hint" data-i18n="boot_skip_hint">跳過下載將暫時無法播放房間音樂，之後可於系統設定清除快取並重載</div>
     <button id="audio-boot-skip" type="button" aria-label="Skip">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
@@ -2210,6 +2231,10 @@
       opt_ctrl: '操作介面',
       opt_sub: '台詞字幕',
       opt_se: '音效音量',
+      opt_ui_mode: '介面模式',
+      ui_mode_mobile: '行動版',
+      ui_mode_desktop: '電腦版',
+      boot_skip_hint: '跳過下載將暫時無法播放房間音樂，之後可於系統設定清除快取並重載',
       opt_disp: '顯示模式',
       opt_disp_val: '全螢幕',
       opt_targets: '測試目標',
@@ -2390,6 +2415,10 @@
       opt_ctrl: 'Control',
       opt_sub: 'Subtitles',
       opt_se: 'SE Volume',
+      opt_ui_mode: 'Interface Mode',
+      ui_mode_mobile: 'Mobile',
+      ui_mode_desktop: 'Desktop',
+      boot_skip_hint: 'Skipping disables room music playback; clear cache in Options and reload anytime.',
       opt_disp: 'Display',
       opt_disp_val: 'Fullscreen',
       opt_targets: 'Targets',
@@ -2765,6 +2794,8 @@
     optStageVal.textContent = stageMode === 'white' ? tr('stage_white') : tr('stage_dark');
     btnStage.textContent = stageMode === 'white' ? tr('btn_stage_white') : tr('btn_stage_dark');
     optSubVal.textContent = subtitlesEnabled ? tr('on') : tr('off');
+    const uiModeVal = document.getElementById('opt-ui-mode-val');
+    if (uiModeVal) uiModeVal.textContent = isMobileMode ? tr('ui_mode_mobile') : tr('ui_mode_desktop');
   }
 
   // ==================== VIEWPORT & MOBILE LAYOUT ====================
@@ -2812,15 +2843,27 @@
     resizeCanvas();
     if (typeof applyLayout === 'function') applyLayout();
   }
-  function setUiMode(mobile) {
-    isMobileMode = mobile;
-    document.body.classList.toggle('mode-mobile', mobile);
-    document.body.classList.toggle('mode-desktop', !mobile);
-    btnLayout.style.display = mobile ? 'flex' : 'none';
-    if (!mobile) closeLayoutEditor();
+  const UI_MODE_STORAGE_KEY = 'sumi205x_ui_mode';
+  function getSavedUiMode() {
+    try {
+      const v = localStorage.getItem(UI_MODE_STORAGE_KEY);
+      if (v === 'mobile') return true;
+      if (v === 'desktop') return false;
+    } catch (_) {}
+    return detectTouchDevice();
+  }
+  function setUiMode(mobile, persist = false) {
+    isMobileMode = Boolean(mobile);
+    if (persist) {
+      try { localStorage.setItem(UI_MODE_STORAGE_KEY, isMobileMode ? 'mobile' : 'desktop'); } catch (_) {}
+    }
+    document.body.classList.toggle('mode-mobile', isMobileMode);
+    document.body.classList.toggle('mode-desktop', !isMobileMode);
+    btnLayout.style.display = isMobileMode ? 'flex' : 'none';
+    if (!isMobileMode) closeLayoutEditor();
     renderOptionBars();
     realignViewport(true);
-    if (mobile) {
+    if (isMobileMode && detectTouchDevice()) {
       armMobileFullscreenGuard();
       requestFullscreenAndLandscape();
     }
@@ -5880,6 +5923,7 @@
   document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
 
   document.getElementById('opt-lang').addEventListener('click', () => { AudioFX.uiClick(); applyLanguage(currentLang === 'zh' ? 'en' : 'zh'); });
+  document.getElementById('opt-ui-mode').addEventListener('click', () => { AudioFX.uiClick(); setUiMode(!isMobileMode, true); });
   document.getElementById('opt-brightness').addEventListener('click', () => { AudioFX.uiClick(); brightnessStep = (brightnessStep % 10) + 1; renderOptionBars(); });
   document.getElementById('opt-stage').addEventListener('click', toggleStageMode);
   document.getElementById('opt-subtitles').addEventListener('click', () => { AudioFX.uiClick(); subtitlesEnabled = !subtitlesEnabled; if (!subtitlesEnabled) dialogueBox.classList.remove('visible'); renderOptionBars(); });
@@ -6688,6 +6732,7 @@
     const fillEl = document.getElementById('audio-boot-fill');
     const pctEl = document.getElementById('audio-boot-pct');
     const skipBtn = document.getElementById('audio-boot-skip');
+    const skipHintEl = document.getElementById('audio-boot-skip-hint');
     const nowPlayingEl = document.getElementById('now-playing-text');
 
     function getTargetVolume() {
@@ -7028,9 +7073,13 @@
         if (fillEl) fillEl.style.width = '0%';
         if (pctEl) pctEl.textContent = '0%';
         if (skipBtn) skipBtn.classList.remove('visible');
+        if (skipHintEl) skipHintEl.classList.remove('visible');
       }
       const skipTimer = setTimeout(() => {
-        if (skipBtn && loaderEl && loaderEl.classList.contains('active')) skipBtn.classList.add('visible');
+        if (skipBtn && loaderEl && loaderEl.classList.contains('active')) {
+          skipBtn.classList.add('visible');
+          if (skipHintEl) skipHintEl.classList.add('visible');
+        }
       }, 2800);
 
       bootAbortCtrl = new AbortController();
@@ -7872,7 +7921,7 @@
 
   window.onload = () => {
     loadLayout();
-    setUiMode(detectTouchDevice());
+    setUiMode(getSavedUiMode(), false);
     applyLanguage(currentLang);
     resizeCanvas();
     enterZone('lobby', true);
