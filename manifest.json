@@ -1,0 +1,310 @@
+{
+  "version": "c6d924b1b9",
+  "updatedAt": "2026-12-12T08:56:18Z",
+  "files": [
+    {
+      "id": "bgm_acb_bgm01",
+      "category": "bgm",
+      "title": "ACB-bgm01",
+      "version": "v1",
+      "file": "bgm_ACB-bgm01_v1.mp3",
+      "size": 3151872
+    },
+    {
+      "id": "bgm_majestic",
+      "category": "bgm",
+      "title": "Majestic",
+      "version": "v1",
+      "file": "bgm_Majestic_v1.mp3",
+      "size": 6855552
+    },
+    {
+      "id": "music_door_close",
+      "category": "music",
+      "title": "door-close",
+      "version": "v1",
+      "file": "door-close.mp3",
+      "size": 50688
+    },
+    {
+      "id": "music_door_open",
+      "category": "music",
+      "title": "door-open",
+      "version": "v1",
+      "file": "door-open.mp3",
+      "size": 47232
+    },
+    {
+      "id": "music_elevator_ding",
+      "category": "music",
+      "title": "elevator-ding",
+      "version": "v1",
+      "file": "elevator-ding.mp3",
+      "size": 81216
+    },
+    {
+      "id": "music_foot_step_shot_01",
+      "category": "music",
+      "title": "foot-step-shot-01",
+      "version": "v1",
+      "file": "foot-step-shot-01.mp3",
+      "size": 49536
+    },
+    {
+      "id": "music_foot_step_shot_02",
+      "category": "music",
+      "title": "foot-step-shot-02",
+      "version": "v1",
+      "file": "foot-step-shot-02.mp3",
+      "size": 46080
+    },
+    {
+      "id": "music_foot_step_shot_03",
+      "category": "music",
+      "title": "foot-step-shot-03",
+      "version": "v1",
+      "file": "foot-step-shot-03.mp3",
+      "size": 47808
+    },
+    {
+      "id": "music_foot_step_shot_04",
+      "category": "music",
+      "title": "foot-step-shot-04",
+      "version": "v1",
+      "file": "foot-step-shot-04.mp3",
+      "size": 43200
+    },
+    {
+      "id": "music_foot_step_shot_05",
+      "category": "music",
+      "title": "foot-step-shot-05",
+      "version": "v1",
+      "file": "foot-step-shot-05.mp3",
+      "size": 46656
+    },
+    {
+      "id": "music_foot_step_shot_06",
+      "category": "music",
+      "title": "foot-step-shot-06",
+      "version": "v1",
+      "file": "foot-step-shot-06.mp3",
+      "size": 51264
+    },
+    {
+      "id": "music_foot_step_shot_07",
+      "category": "music",
+      "title": "foot-step-shot-07",
+      "version": "v1",
+      "file": "foot-step-shot-07.mp3",
+      "size": 45504
+    },
+    {
+      "id": "music_foot_step_shot_08",
+      "category": "music",
+      "title": "foot-step-shot-08",
+      "version": "v1",
+      "file": "foot-step-shot-08.mp3",
+      "size": 50112
+    },
+    {
+      "id": "music_mask",
+      "category": "music",
+      "title": "Mask",
+      "version": "v1",
+      "file": "music_Mask_v1.mp3",
+      "size": 9003329
+    },
+    {
+      "id": "music_starlight_weaver",
+      "category": "music",
+      "title": "Starlight-Weaver",
+      "version": "v1",
+      "file": "music_Starlight-Weaver_v1.mp3",
+      "size": 8469504
+    },
+    {
+      "id": "music_select_click_01",
+      "category": "music",
+      "title": "select-click-01",
+      "version": "v1",
+      "file": "select-click-01.mp3",
+      "size": 4608
+    },
+    {
+      "id": "music_select_click_02",
+      "category": "music",
+      "title": "select-click-02",
+      "version": "v1",
+      "file": "select-click-02.mp3",
+      "size": 2880
+    },
+    {
+      "id": "music_select_scroll",
+      "category": "music",
+      "title": "select-scroll",
+      "version": "v1",
+      "file": "select-scroll.mp3",
+      "size": 4032
+    },
+    {
+      "id": "music_sfx_elevator_door_open",
+      "category": "music",
+      "title": "sfx_elevator-door-open",
+      "version": "v1",
+      "file": "sfx_elevator-door-open.mp3",
+      "size": 61056
+    },
+    {
+      "id": "bgm_acb_bgm01",
+      "category": "bgm",
+      "title": "ACB-bgm01",
+      "version": "v1",
+      "file": "data/bgm/bgm_ACB-bgm01_v1.mp3",
+      "size": 3151872
+    },
+    {
+      "id": "bgm_majestic",
+      "category": "bgm",
+      "title": "Majestic",
+      "version": "v1",
+      "file": "data/bgm/bgm_Majestic_v1.mp3",
+      "size": 6855552
+    },
+    {
+      "id": "music_mask",
+      "category": "music",
+      "title": "Mask",
+      "version": "v1",
+      "file": "data/music/music_Mask_v1.mp3",
+      "size": 9003329
+    },
+    {
+      "id": "music_starlight_weaver",
+      "category": "music",
+      "title": "Starlight-Weaver",
+      "version": "v1",
+      "file": "data/music/music_Starlight-Weaver_v1.mp3",
+      "size": 8469504
+    },
+    {
+      "id": "sfx_door_close",
+      "category": "sfx",
+      "title": "door-close",
+      "version": "v1",
+      "file": "data/sfx/sfx_door-close_v1.mp3",
+      "size": 50688
+    },
+    {
+      "id": "sfx_door_open",
+      "category": "sfx",
+      "title": "door-open",
+      "version": "v1",
+      "file": "data/sfx/sfx_door-open_v1.mp3",
+      "size": 47232
+    },
+    {
+      "id": "sfx_elevator_ding",
+      "category": "sfx",
+      "title": "elevator-ding",
+      "version": "v1",
+      "file": "data/sfx/sfx_elevator-ding_v1.mp3",
+      "size": 81216
+    },
+    {
+      "id": "sfx_elevator_door_open",
+      "category": "sfx",
+      "title": "elevator-door-open",
+      "version": "v1",
+      "file": "data/sfx/sfx_elevator-door-open_v1.mp3",
+      "size": 61056
+    },
+    {
+      "id": "sfx_foot_step_shot_01",
+      "category": "sfx",
+      "title": "foot-step-shot-01",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-01_v1.mp3",
+      "size": 49536
+    },
+    {
+      "id": "sfx_foot_step_shot_02",
+      "category": "sfx",
+      "title": "foot-step-shot-02",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-02_v1.mp3",
+      "size": 46080
+    },
+    {
+      "id": "sfx_foot_step_shot_03",
+      "category": "sfx",
+      "title": "foot-step-shot-03",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-03_v1.mp3",
+      "size": 47808
+    },
+    {
+      "id": "sfx_foot_step_shot_04",
+      "category": "sfx",
+      "title": "foot-step-shot-04",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-04_v1.mp3",
+      "size": 43200
+    },
+    {
+      "id": "sfx_foot_step_shot_05",
+      "category": "sfx",
+      "title": "foot-step-shot-05",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-05_v1.mp3",
+      "size": 46656
+    },
+    {
+      "id": "sfx_foot_step_shot_06",
+      "category": "sfx",
+      "title": "foot-step-shot-06",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-06_v1.mp3",
+      "size": 51264
+    },
+    {
+      "id": "sfx_foot_step_shot_07",
+      "category": "sfx",
+      "title": "foot-step-shot-07",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-07_v1.mp3",
+      "size": 45504
+    },
+    {
+      "id": "sfx_foot_step_shot_08",
+      "category": "sfx",
+      "title": "foot-step-shot-08",
+      "version": "v1",
+      "file": "data/sfx/sfx_foot-step-shot-08_v1.mp3",
+      "size": 50112
+    },
+    {
+      "id": "sfx_select_click_01",
+      "category": "sfx",
+      "title": "select-click-01",
+      "version": "v1",
+      "file": "data/sfx/sfx_select-click-01_v1.mp3",
+      "size": 4608
+    },
+    {
+      "id": "sfx_select_click_02",
+      "category": "sfx",
+      "title": "select-click-02",
+      "version": "v1",
+      "file": "data/sfx/sfx_select-click-02_v1.mp3",
+      "size": 2880
+    },
+    {
+      "id": "sfx_select_scroll",
+      "category": "sfx",
+      "title": "select-scroll",
+      "version": "v1",
+      "file": "data/sfx/sfx_select-scroll_v1.mp3",
+      "size": 4032
+    }
+  ]
+}
