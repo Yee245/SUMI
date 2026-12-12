@@ -256,8 +256,10 @@
   }
   .tel-sep { width: 1px; height: 16px; background: rgba(228, 222, 201, 0.35); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 
-  #toolbar-hud { padding: 2px; border-left: 1px solid var(--ui-line) !important; }
-  #toolbar-hud .sh-item { background: transparent; border-color: transparent; color: var(--ui-gold); }
+  #toolbar-hud-col { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; pointer-events: auto; }
+  #toolbar-hud, #save-hud { padding: 2px; border-left: 1px solid var(--ui-line) !important; }
+  #toolbar-hud .sh-item, #save-hud .sh-item { background: transparent; border-color: transparent; color: var(--ui-gold); }
+  #btn-hud-save.saved-flash { background: var(--ui-hi-grad) !important; color: var(--ui-ink-dark) !important; }
 
   /* ================= SUMI OVERHEAD TYPEWRITER TEXT (FRAMELESS, MATCHES PEI JI) ================= */
   #dialogue-box {
@@ -1165,9 +1167,9 @@
   body.mode-mobile #ult-pct-hud .ult-sym { font-size: 21px; }
   body.mode-mobile #telemetry-hud { padding: 8px 10px; gap: 14px; }
   body.mode-mobile .tel-val { font-size: 18px; }
-  body.mode-mobile #toolbar-hud { padding: 3px; }
-  body.mode-mobile #btn-pause { width: 48px !important; height: 48px !important; }
-  body.mode-mobile #btn-pause .btn-ico { width: 22px !important; height: 22px !important; }
+  body.mode-mobile #toolbar-hud, body.mode-mobile #save-hud { padding: 3px; }
+  body.mode-mobile #btn-pause, body.mode-mobile #btn-hud-save { width: 48px !important; height: 48px !important; }
+  body.mode-mobile #btn-pause .btn-ico, body.mode-mobile #btn-hud-save .btn-ico { width: 22px !important; height: 22px !important; }
   body.mode-mobile #dialogue-text { font-size: 14px; }
 
   /* ==================== MINIMALIST AUDIO BOOT LOADER (TEXT-FREE) ==================== */
@@ -1284,6 +1286,71 @@
   }
   #now-playing-text.visible { display: block; }
   #now-playing-text.light-theme {
+    color: #2b2925;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+  }
+
+  /* Safe-zone floppy-disk save button below pause menu */
+  #btn-pause-save {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-top: 14px;
+    padding: 0;
+    background: rgba(14, 16, 19, 0.90);
+    border: 1px solid var(--ui-line-strong);
+    color: var(--ui-gold);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+  body.zone-safe #btn-pause-save {
+    display: inline-flex;
+  }
+  #btn-pause-save:hover,
+  #btn-pause-save:active,
+  #btn-pause-save.saved-flash {
+    background: var(--ui-hi-grad);
+    color: var(--ui-ink-dark);
+    border-color: var(--ui-gold-bright);
+  }
+  #btn-pause-save:active { transform: scale(0.95); }
+  #btn-pause-save .btn-ico { width: 22px; height: 22px; }
+
+  /* Frameless top-left fine save status text */
+  #save-status-toast {
+    position: fixed;
+    top: max(18px, calc(env(safe-area-inset-top) + 14px));
+    left: max(18px, calc(env(safe-area-inset-left) + 14px));
+    right: auto;
+    z-index: 360;
+    pointer-events: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: rgba(236, 230, 212, 0.92);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    white-space: nowrap;
+  }
+  body.mode-mobile #save-status-toast {
+    top: max(20px, calc(env(safe-area-inset-top) + 16px));
+    left: max(20px, calc(env(safe-area-inset-left) + 16px));
+    font-size: 12px;
+  }
+  #save-status-toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #save-status-toast.light-theme {
     color: #2b2925;
     text-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
   }
@@ -1623,10 +1690,21 @@
       </div>
     </div>
 
-    <div id="toolbar-hud" class="sh-frame" style="padding:3px;">
-      <button class="sh-item" id="btn-pause" aria-label="Pause" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">
-        <svg class="btn-ico" style="width:18px;height:18px;" viewBox="0 0 24 24"><line x1="8" y1="5" x2="8" y2="19" stroke-width="2.4"/><line x1="16" y1="5" x2="16" y2="19" stroke-width="2.4"/></svg>
-      </button>
+    <div id="toolbar-hud-col">
+      <div id="toolbar-hud" class="sh-frame" style="padding:3px;">
+        <button class="sh-item" id="btn-pause" aria-label="Pause" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">
+          <svg class="btn-ico" style="width:18px;height:18px;" viewBox="0 0 24 24"><line x1="8" y1="5" x2="8" y2="19" stroke-width="2.4"/><line x1="16" y1="5" x2="16" y2="19" stroke-width="2.4"/></svg>
+        </button>
+      </div>
+      <div id="save-hud" class="sh-frame" style="padding:3px;">
+        <button class="sh-item" id="btn-hud-save" aria-label="存檔" title="存檔" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">
+          <svg class="btn-ico" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1794,7 +1872,15 @@
         <button class="sh-item tool-btn" id="btn-close-pause" data-i18n="return_btn">返回</button>
       </div>
     </div>
+    <button class="sh-item" id="btn-pause-save" aria-label="存檔" title="存檔">
+      <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+    </button>
   </div>
+  <div id="save-status-toast" aria-live="polite"></div>
 
   <!-- CHARACTER GALLERY MODAL (FULL-BLEED) -->
   <div id="gallery-modal" class="modal-backdrop">
@@ -2819,8 +2905,28 @@
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (saved) Object.assign(acbRecord, saved);
   } catch (_) {}
+  const saveStatusToastEl = document.getElementById('save-status-toast');
+  let saveToastStageTimer = null;
+  let saveToastHideTimer = null;
+  function showSaveStatusIndicator() {
+    if (!saveStatusToastEl) return;
+    if (saveToastStageTimer) { clearTimeout(saveToastStageTimer); saveToastStageTimer = null; }
+    if (saveToastHideTimer) { clearTimeout(saveToastHideTimer); saveToastHideTimer = null; }
+    const isLightBg = !isGamePaused() && !isLabBlack(state.darkroomTimer > 0) && titleScreen && titleScreen.classList.contains('hidden');
+    saveStatusToastEl.classList.toggle('light-theme', isLightBg);
+    saveStatusToastEl.textContent = currentLang === 'en' ? 'Saving…' : '存檔中…';
+    saveStatusToastEl.classList.add('visible');
+    saveToastStageTimer = setTimeout(() => {
+      saveStatusToastEl.textContent = currentLang === 'en' ? 'Saved' : '已完成存檔';
+      saveToastHideTimer = setTimeout(() => {
+        saveStatusToastEl.classList.remove('visible');
+      }, 1500);
+    }, 580);
+  }
+
   function saveAcbRecord() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(acbRecord)); } catch (_) {}
+    showSaveStatusIndicator();
   }
   const GALLERY_FRAMES = [
     { id: 'art',    char: 'sumi',  x: 300, w: 72, h: 92, tab: 'art',    motion: 'idle',   code: '01' },
@@ -3281,6 +3387,7 @@
   }
   function saveLayout() {
     try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ ...layoutProfiles, gridSnapEnabled, gridStepIdx })); } catch (_) {}
+    showSaveStatusIndicator();
   }
   function selectEditorBtn(key) {
     const profName = getActiveMobileProfile();
@@ -4139,7 +4246,6 @@
     }
     updatePeijiOverheadDom();
     updateSumiOverheadDom();
-    saveGameProgress(false);
 
     updateHudDom();
   }
@@ -5553,7 +5659,7 @@
   document.getElementById('btn-ac-apply').addEventListener('click', () => {
     AudioFX.uiClick();
     spawnEnemies();
-    saveGameProgress(true);
+    saveGameProgress(true, true);
     arenaConsoleModal.classList.remove('open');
     spawnFloatingText(ARENA_DOOR_X + 60, groundY - 96, currentLang === 'en' ? 'TARGETS DEPLOYED' : '標靶部署完成', '#e4dec9', 12);
   });
@@ -6134,7 +6240,7 @@
   const PROGRESS_STORAGE_KEY = 'sumi205x_progress_v1';
   let lastProgressSaveTs = 0;
 
-  function saveGameProgress(force = false) {
+  function saveGameProgress(force = false, showToast = false) {
     if (!titleScreen || !titleScreen.classList.contains('hidden')) return;
     const now = performance.now();
     if (!force && now - lastProgressSaveTs < 1200) return;
@@ -6156,6 +6262,7 @@
         arenaConfig: { ...arenaConfig }
       };
       localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+      if (showToast) showSaveStatusIndicator();
     } catch (_) {}
   }
 
@@ -6247,6 +6354,28 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGameProgress(true); });
   document.getElementById('btn-resume').addEventListener('click', () => { AudioFX.uiClick(); pauseModal.classList.remove('open'); });
   document.getElementById('btn-close-pause').addEventListener('click', () => { AudioFX.uiClick(); pauseModal.classList.remove('open'); });
+  const btnPauseSave = document.getElementById('btn-pause-save');
+  if (btnPauseSave) {
+    btnPauseSave.addEventListener('click', () => {
+      if (!ZONES[state.zone] || !ZONES[state.zone].safe) return;
+      AudioFX.elevDing();
+      saveAcbRecord();
+      saveGameProgress(true, true);
+      btnPauseSave.classList.add('saved-flash');
+      setTimeout(() => btnPauseSave.classList.remove('saved-flash'), 420);
+    });
+  }
+  const btnHudSave = document.getElementById('btn-hud-save');
+  if (btnHudSave) {
+    btnHudSave.addEventListener('click', () => {
+      AudioFX.unlock();
+      AudioFX.elevDing();
+      saveAcbRecord();
+      saveGameProgress(true, true);
+      btnHudSave.classList.add('saved-flash');
+      setTimeout(() => btnHudSave.classList.remove('saved-flash'), 420);
+    });
+  }
   pauseModal.addEventListener('click', (e) => { if (e.target === pauseModal) pauseModal.classList.remove('open'); });
 
   document.getElementById('btn-charge').addEventListener('click', () => { AudioFX.unlock(); AudioFX.uiClick(); state.player.film = 5; state.player.energy = 100; updateHudDom(); pauseModal.classList.remove('open'); });
@@ -7992,6 +8121,7 @@
     }
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ kb, gp })); } catch (_) {}
+      if (typeof showSaveStatusIndicator === 'function') showSaveStatusIndicator();
       if (typeof GamepadManager !== 'undefined') GamepadManager.refreshGlyphs();
     }
     load();
