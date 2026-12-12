@@ -1,0 +1,88 @@
+name: Generate Media Manifest
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**.mp3'
+      - '**.wav'
+      - '**.ogg'
+      - '**.m4a'
+      - '**.mp4'
+      - '**.webm'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan media files and generate manifest.json
+        run: |
+          python3 - << 'EOF'
+          import json, os, re, hashlib
+          from datetime import datetime, timezone
+
+          EXTS = {'.mp3', '.wav', '.ogg', '.m4a', '.mp4', '.webm'}
+          items = []
+
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if not d.startswith('.')]
+              for fn in sorted(files):
+                  ext = os.path.splitext(fn)[1].lower()
+                  if ext not in EXTS:
+                      continue
+                  rel = os.path.relpath(os.path.join(root, fn), '.').replace('\\', '/')
+                  stem = os.path.splitext(fn)[0]
+
+                  # 解析規則：類型_名稱_v版本.副檔名 (例如 music_Mask_v1.mp3、sfx_shutter_v1.mp3)
+                  m = re.match(r'^([a-zA-Z]+)_(.+?)_(v\d+(?:\.\d+)*)$', stem, re.I)
+                  if m:
+                      cat = m.group(1).lower()
+                      name = m.group(2)
+                      ver = m.group(3).lower()
+                  else:
+                      cat = 'video' if ext in {'.mp4', '.webm'} else 'music'
+                      name = stem
+                      ver = 'v1'
+
+                  size = os.path.getsize(rel)
+                  items.append({
+                      "id": f"{cat}_{name.lower().replace('-', '_').replace(' ', '_')}",
+                      "category": cat,
+                      "title": name,
+                      "version": ver,
+                      "file": rel,
+                      "size": size
+                  })
+
+          # 產生整體雜湊版本號，方便遊戲端一秒判斷有沒有新檔或改版
+          sig = hashlib.sha1(json.dumps(items, sort_keys=True).encode()).hexdigest()[:10]
+          manifest = {
+              "version": sig,
+              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "files": items
+          }
+
+          with open('manifest.json', 'w', encoding='utf-8') as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          print(f"Generated manifest.json with {len(items)} item(s), version={sig}")
+          EOF
+
+      - name: Commit manifest.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "No changes to manifest.json"
+          else
+            git commit -m "chore: auto-update manifest.json [skip ci]"
+            git push
+          fi
