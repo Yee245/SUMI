@@ -5500,7 +5500,8 @@
   const keybindModal = document.getElementById('keybind-modal');
   const exitConfirmModal = document.getElementById('exit-confirm-modal');
   const archiveLinesList = document.getElementById('archive-lines-list');
-  function isGamePaused() { return editingLayout || pauseModal.classList.contains('open') || optionsModal.classList.contains('open') || galleryModal.classList.contains('open') || archiveModal.classList.contains('open') || receptionModal.classList.contains('open') || secretSysModal.classList.contains('open') || (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) || (keybindModal && keybindModal.classList.contains('open')) || (exitConfirmModal && exitConfirmModal.classList.contains('open')); }
+  let pageBackgroundPaused = false;
+  function isGamePaused() { return pageBackgroundPaused || editingLayout || pauseModal.classList.contains('open') || optionsModal.classList.contains('open') || galleryModal.classList.contains('open') || archiveModal.classList.contains('open') || receptionModal.classList.contains('open') || secretSysModal.classList.contains('open') || (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) || (keybindModal && keybindModal.classList.contains('open')) || (exitConfirmModal && exitConfirmModal.classList.contains('open')); }
 
   const btnExitYes = document.getElementById('btn-exit-yes');
   const btnExitNo = document.getElementById('btn-exit-no');
@@ -6505,6 +6506,7 @@
 
   let rafId = null, lastTs = 0;
   function loop(ts) {
+    if (pageBackgroundPaused) { rafId = null; return; }
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
     lastTs = ts;
     if (typeof GamepadManager !== 'undefined') GamepadManager.poll(dt);
@@ -7045,6 +7047,10 @@
     let bgmToken = 0;
     let bgmGapTimer = null;
     let mediaGapTimer = null;
+    let bgSuspended = false;
+    let resumeMediaAfterBg = false;
+    let resumeBgmAfterBg = false;
+    let resumeBgmWasGap = false;
 
     // Pure HTML5 <audio> SFX voice pool (12 voices for crisp overlapping SFX)
     const sfxPool = Array.from({ length: 12 }, () => {
@@ -7095,7 +7101,7 @@
 
     async function startZoneBgm(id) {
       if (!id) { stopZoneBgm(); return; }
-      if (playing) return;
+      if (playing || bgSuspended || document.hidden) return;
       if (currentBgmId === id && bgmEngine) return;
       stopZoneBgm();
       const token = ++bgmToken;
@@ -7557,7 +7563,7 @@
       if (bgmGapTimer) clearTimeout(bgmGapTimer);
       bgmGapTimer = setTimeout(async () => {
         bgmGapTimer = null;
-        if (token !== bgmToken || playing || desiredBgmId !== trackId) return;
+        if (token !== bgmToken || playing || bgSuspended || document.hidden || desiredBgmId !== trackId) return;
         try {
           bgmAudio.currentTime = 0;
           bgmAudio.volume = getBgmTargetVolume();
@@ -7601,6 +7607,49 @@
       });
     }
 
+    function suspendForBackground() {
+      if (bgSuspended) return;
+      bgSuspended = true;
+      resumeMediaAfterBg = playing && activeEngine === 'html5' && !mediaAudio.paused;
+      resumeBgmWasGap = (!playing && bgmEngine === 'gap' && !!desiredBgmId);
+      resumeBgmAfterBg = (!playing && bgmEngine === 'html5' && !bgmAudio.paused);
+      if (bgmGapTimer) { clearTimeout(bgmGapTimer); bgmGapTimer = null; }
+      if (mediaGapTimer) { clearTimeout(mediaGapTimer); mediaGapTimer = null; }
+      try { mediaAudio.pause(); } catch (_) {}
+      try { bgmAudio.pause(); } catch (_) {}
+      for (const a of sfxPool) { try { a.pause(); } catch (_) {} }
+    }
+
+    function resumeFromBackground() {
+      if (!bgSuspended || document.hidden) return;
+      bgSuspended = false;
+      if (resumeMediaAfterBg && playing && activeEngine === 'html5') {
+        resumeMediaAfterBg = false;
+        mediaAudio.volume = getTargetVolume();
+        mediaAudio.play().catch(() => { resumeMediaAfterBg = true; });
+      } else if (resumeBgmAfterBg && !playing && desiredBgmId) {
+        resumeBgmAfterBg = false;
+        bgmAudio.volume = getBgmTargetVolume();
+        bgmAudio.play().catch(() => { resumeBgmAfterBg = true; });
+      } else if (resumeBgmWasGap && !playing && desiredBgmId) {
+        resumeBgmWasGap = false;
+        startZoneBgm(desiredBgmId);
+      }
+    }
+
+    function retryPendingAudioResume() {
+      if (bgSuspended || document.hidden) return;
+      if (resumeMediaAfterBg && playing && activeEngine === 'html5' && mediaAudio.paused) {
+        resumeMediaAfterBg = false;
+        mediaAudio.volume = getTargetVolume();
+        mediaAudio.play().catch(() => {});
+      } else if (resumeBgmAfterBg && !playing && desiredBgmId && bgmAudio.paused) {
+        resumeBgmAfterBg = false;
+        bgmAudio.volume = getBgmTargetVolume();
+        bgmAudio.play().catch(() => {});
+      }
+    }
+
     return {
       initOnBoot,
       play,
@@ -7612,6 +7661,9 @@
       playSfx,
       syncZoneBgm,
       stopZoneBgm,
+      suspendForBackground,
+      resumeFromBackground,
+      retryPendingAudioResume,
       isPlaying: (id) => (id ? (playing && currentTrackId === id) : playing),
       getCurrentTrackId: () => currentTrackId
     };
@@ -8560,6 +8612,50 @@
       syncFocusNow: (force = false) => syncMenuFocus(force)
     };
   })();
+
+  // ==================== AUTO-PAUSE GAME & MUSIC WHEN LEAVING WEBPAGE ====================
+  function handlePageLeave() {
+    if (pageBackgroundPaused) return;
+    pageBackgroundPaused = true;
+    clearMoveInputs();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    // If actively in gameplay (past title screen) and no modal is open yet, open Pause menu
+    const inTitle = titleScreen && !titleScreen.classList.contains('hidden');
+    const anyModalOpen = pauseModal.classList.contains('open') || optionsModal.classList.contains('open') ||
+      galleryModal.classList.contains('open') || archiveModal.classList.contains('open') ||
+      receptionModal.classList.contains('open') || secretSysModal.classList.contains('open') ||
+      (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) ||
+      (keybindModal && keybindModal.classList.contains('open')) ||
+      (exitConfirmModal && exitConfirmModal.classList.contains('open'));
+    if (!inTitle && !anyModalOpen && !editingLayout) {
+      pauseModal.classList.add('open');
+      if (typeof GamepadManager !== 'undefined') GamepadManager.syncFocusNow(true);
+    }
+    AudioAssetManager.suspendForBackground();
+  }
+
+  function handlePageReturn() {
+    if (document.hidden) return;
+    if (!pageBackgroundPaused) {
+      AudioAssetManager.retryPendingAudioResume();
+      return;
+    }
+    pageBackgroundPaused = false;
+    lastTs = performance.now();
+    if (!rafId) rafId = requestAnimationFrame(loop);
+    AudioAssetManager.resumeFromBackground();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) handlePageLeave();
+    else handlePageReturn();
+  });
+  window.addEventListener('pagehide', handlePageLeave);
+  window.addEventListener('blur', handlePageLeave);
+  window.addEventListener('pageshow', handlePageReturn);
+  window.addEventListener('focus', handlePageReturn);
+  window.addEventListener('pointerdown', () => AudioAssetManager.retryPendingAudioResume(), { passive: true });
+  window.addEventListener('keydown', () => AudioAssetManager.retryPendingAudioResume(), { passive: true });
 
   window.onload = () => {
     loadLayout();
