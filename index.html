@@ -554,8 +554,9 @@
   #title-screen::after { bottom: 20px; transform: scaleY(-1); }
   #title-screen.hidden { opacity: 0; pointer-events: none; }
 
+  #title-screen { cursor: pointer; }
   .title-logo-wrap {
-    text-align: center; margin-bottom: 34px;
+    text-align: center; margin-bottom: 18px;
     padding: 0 12px 18px;
     border-bottom: 1px solid var(--ui-line);
     position: relative;
@@ -575,25 +576,50 @@
     display: block;
     filter: drop-shadow(0 0 22px rgba(228, 222, 201, 0.14));
   }
-  .title-menu {
-    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
-    width: min(300px, 76vw);
-    padding-left: 12px;
-    border-left: 2px solid var(--ui-line);
+  @keyframes titlePromptPulse {
+    0%, 100% { opacity: 0.42; }
+    50% { opacity: 0.96; }
   }
-  .title-menu-btn {
-    font-size: 14px; letter-spacing: 0.22em; padding: 10px 18px; text-align: left;
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(44, 48, 52, 0.56);
-    border: 1px solid rgba(228, 222, 201, 0.22);
+  .title-start-prompt {
+    position: absolute;
+    left: 50%; bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+    transform: translateX(-50%);
+    background: transparent; border: none; padding: 8px 18px;
+    font-family: var(--nr-font);
+    font-size: clamp(12px, 1.5vw, 14px);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--ui-gold-bright);
+    white-space: nowrap;
+    cursor: pointer;
+    animation: titlePromptPulse 2.6s ease-in-out infinite;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
   }
-  .title-menu-btn::before {
-    content: ""; width: 7px; height: 7px; background: var(--ui-gold); flex-shrink: 0;
-    box-shadow: 0 0 0 2px #16181a, 0 0 0 3px var(--ui-gold);
+  .title-start-prompt:focus-visible { outline: 1px solid var(--ui-gold); }
+  #btn-title-options.title-wrench-btn {
+    position: absolute;
+    right: max(28px, calc(env(safe-area-inset-right) + 22px));
+    bottom: max(42px, calc(env(safe-area-inset-bottom) + 38px));
+    width: 44px; height: 44px;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(20, 22, 25, 0.72);
+    border: 1px solid var(--ui-line);
+    color: var(--ui-gold);
+    cursor: pointer;
+    z-index: 4;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
   }
-  .title-menu-btn.active::before {
-    background: var(--ui-ink-dark);
-    box-shadow: 0 0 0 2px var(--ui-gold-bright), 0 0 0 3px var(--ui-ink-dark);
+  #btn-title-options.title-wrench-btn:hover,
+  #btn-title-options.title-wrench-btn.gp-focus {
+    background: var(--ui-hi-grad);
+    color: var(--ui-ink-dark);
+    border-color: var(--ui-gold-bright);
+  }
+  #btn-title-options.title-wrench-btn svg {
+    width: 21px; height: 21px;
+    fill: none; stroke: currentColor; stroke-width: 1.85;
+    stroke-linecap: round; stroke-linejoin: round;
   }
 
   /* ================= MODALS (DARK OBSIDIAN × CHAMPAGNE) ================= */
@@ -937,6 +963,26 @@
   .ac-note-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--ui-gold); margin-bottom: 4px; }
   .ac-note-text { font-size: 12px; line-height: 1.55; color: #dcd6c2; }
   .ac-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+
+  /* ================= BACK-KEY EXIT CONFIRMATION MODAL ================= */
+  .exit-confirm-box { width: min(400px, 88vw); }
+  .exit-confirm-msg {
+    font-size: 14px; line-height: 1.65; letter-spacing: 0.08em;
+    color: var(--ui-gold-bright); text-align: center;
+    padding: 14px 8px 18px;
+  }
+  .exit-confirm-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .exit-btn-yes {
+    border-color: rgba(224, 107, 107, 0.72) !important;
+    color: #f4a4a4 !important;
+  }
+  .exit-btn-yes:hover, .exit-btn-yes.gp-focus {
+    background: rgba(168, 42, 48, 0.88) !important;
+    color: #fff6f6 !important;
+    border-color: #f48c8c !important;
+  }
   .rec-stat-val { font-size: 15px; font-weight: 700; color: var(--ui-gold-bright); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .rec-stat-val.crimson { color: #e06b6b; }
   .rec-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1416,9 +1462,85 @@
     background: var(--ui-ink-dark) !important;
     border-color: var(--ui-ink-dark) !important;
   }
-  body.mode-gamepad #secret-sys-modal .secret-sys-confirm.gp-focus {
-    background: #e4dec9 !important;
-    color: #0b0c0e !important;
+  body.mode-gamepad #secret-sys-modal .secret-sys-confirm.gp-focus,
+  body.mode-gamepad .ac-chip.gp-focus,
+  body.mode-gamepad .kb-tab-btn.gp-focus,
+  body.mode-gamepad .gal-tab.gp-focus,
+  body.mode-gamepad .gal-m-btn.gp-focus,
+  body.mode-gamepad .gal-ctrl-btn.gp-focus,
+  body.mode-gamepad .arc-item.gp-focus,
+  body.mode-gamepad #btn-opt-reload-now.gp-focus {
+    background: var(--ui-hi-grad) !important;
+    color: var(--ui-ink-dark) !important;
+    border-color: var(--ui-gold-bright) !important;
+    box-shadow: 0 0 0 1px var(--ui-gold-bright), 0 0 16px rgba(228, 222, 201, 0.38) !important;
+    font-weight: 700;
+  }
+  body.mode-gamepad .gal-m-btn.gp-focus .cnt,
+  body.mode-gamepad .arc-item.gp-focus .arc-idx {
+    color: var(--ui-ink-dark) !important;
+    opacity: 0.82 !important;
+  }
+  body.mode-gamepad .arc-lore-card.gp-focus {
+    border-color: var(--ui-gold-bright) !important;
+    background: rgba(228, 222, 201, 0.11) !important;
+    box-shadow: 0 0 0 1px var(--ui-gold-bright), 0 0 16px rgba(228, 222, 201, 0.28) !important;
+  }
+  body.mode-gamepad .kb-row.gp-focus {
+    background: var(--ui-hi-grad);
+    border-color: var(--ui-gold-bright);
+    box-shadow: 0 0 14px rgba(228, 222, 201, 0.28);
+  }
+  body.mode-gamepad .kb-row.gp-focus .kb-action-lbl { color: var(--ui-ink-dark); font-weight: 700; }
+  body.mode-gamepad .kb-row.gp-focus .kb-bind-cap {
+    background: rgba(14, 16, 19, 0.88);
+    color: var(--ui-gold-bright);
+    border-color: var(--ui-ink-dark);
+  }
+
+  /* ================= KEYBINDING / REMAPPING MODAL ================= */
+  .kb-box { width: min(580px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+  .kb-tabs {
+    display: flex; gap: 6px; padding: 10px 14px 6px;
+    border-bottom: 1px solid var(--ui-line);
+    background: rgba(12, 14, 17, 0.72);
+  }
+  .kb-tab-btn {
+    flex: 1; padding: 8px 12px; font-size: 12px; letter-spacing: 0.12em;
+    background: rgba(20, 23, 27, 0.85); color: var(--ui-gold-muted);
+    border: 1px solid var(--ui-line); cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .kb-tab-btn.active {
+    background: var(--ui-hi-grad); color: var(--ui-ink-dark);
+    border-color: var(--ui-gold-bright); font-weight: 700;
+  }
+  .kb-list {
+    padding: 8px 14px; overflow-y: auto; max-height: 52vh;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .kb-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; background: var(--ui-row-alt); border: 1px solid var(--ui-line);
+    cursor: pointer; transition: background 0.12s, border-color 0.12s;
+  }
+  .kb-row:hover { border-color: var(--ui-gold); }
+  .kb-row.listening {
+    border-color: #e06b6b !important;
+    background: rgba(120, 26, 32, 0.42) !important;
+    box-shadow: 0 0 14px rgba(224, 107, 107, 0.35);
+  }
+  .kb-action-lbl { font-size: 12px; letter-spacing: 0.08em; color: var(--ui-gold-bright); }
+  .kb-bind-cap {
+    min-width: 112px; text-align: center; padding: 4px 10px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--ui-gold-bright); background: rgba(12, 14, 17, 0.88);
+    border: 1px solid var(--ui-line-strong);
+  }
+  .kb-row.listening .kb-bind-cap { color: #ffcf99; border-color: #e06b6b; }
+  .kb-hint {
+    padding: 6px 14px 2px; font-size: 11px; letter-spacing: 0.05em;
+    color: var(--ui-gold-muted); text-align: center;
   }
 
   /* Minimalist icon-only gamepad button glyph bar (no decorative text) */
@@ -1645,10 +1767,10 @@
         </svg>
       </h1>
     </div>
-    <div class="title-menu">
-      <button class="sh-item title-menu-btn" id="btn-start-game" data-i18n="enter_lobby">進入大廳</button>
-      <button class="sh-item title-menu-btn" id="btn-title-options" data-i18n="options">系統設定</button>
-    </div>
+    <button class="title-start-prompt" id="btn-start-game" data-i18n="enter_lobby">點擊任意處開始遊戲</button>
+    <button class="title-wrench-btn" id="btn-title-options" aria-label="系統設定" title="系統設定">
+      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    </button>
   </div>
 
   <!-- SILENT HILL 2 PAUSE MENU -->
@@ -1784,6 +1906,20 @@
     </div>
   </div>
 
+  <!-- BACK-KEY EXIT CONFIRMATION MODAL -->
+  <div id="exit-confirm-modal" class="modal-backdrop" style="z-index: 95;">
+    <div class="sh-modal-heading" data-i18n="exit_heading">系統提示 // EXIT</div>
+    <div class="sh-modal-box exit-confirm-box">
+      <div class="sh-modal-body">
+        <div class="exit-confirm-msg" id="exit-confirm-msg" data-i18n="exit_msg">進度未保存，是否離開遊戲？</div>
+        <div class="exit-confirm-actions">
+          <button class="sh-item exit-btn-yes" id="btn-exit-yes" style="padding:10px 14px;justify-content:center;" data-i18n="yes">是</button>
+          <button class="sh-item" id="btn-exit-no" style="padding:10px 14px;justify-content:center;" data-i18n="no">否</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ACB LOBBY RECEPTION COUNTER MODAL (PEI JI) -->
   <div id="reception-modal" class="modal-backdrop">
     <div class="sh-modal-heading" data-i18n="rec_heading">ACB 大廳櫃檯 // 裴寂</div>
@@ -1875,6 +2011,10 @@
           <div class="sh-opt-label" data-i18n="opt_ui_mode">介面模式</div>
           <div class="sh-opt-val" id="opt-ui-mode-val">電腦版</div>
         </div>
+        <div class="sh-opt-row" id="opt-keybinds">
+          <div class="sh-opt-label" data-i18n="opt_keybinds">按鍵映射設定</div>
+          <div class="sh-opt-val" data-i18n="opt_keybinds_val">自訂</div>
+        </div>
         <div class="sh-opt-row" id="opt-brightness">
           <div class="sh-opt-label" data-i18n="opt_bright">亮度</div>
           <div class="sh-opt-val"><div class="sh-seg-bar" id="opt-bright-bar"></div></div>
@@ -1911,6 +2051,23 @@
       <div class="sh-modal-footer">
         <span>CHRONOS-6x6</span>
         <button class="sh-item tool-btn" id="btn-close-options" data-i18n="return_btn">返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEYBOARD/MOUSE & GAMEPAD KEYBINDING MODAL -->
+  <div id="keybind-modal" class="modal-backdrop">
+    <div class="sh-modal-heading" data-i18n="kb_heading">按鍵映射設定 // CONTROLS</div>
+    <div class="sh-modal-box kb-box">
+      <div class="kb-tabs">
+        <button type="button" class="kb-tab-btn active" id="kb-tab-kb" data-kbtab="kb">鍵盤 / 滑鼠</button>
+        <button type="button" class="kb-tab-btn" id="kb-tab-gp" data-kbtab="gp">遊戲手把</button>
+      </div>
+      <div class="kb-hint" id="kb-hint-text">點選或按確認後，直接按下想要綁定的按鍵（手把搖桿上推與 A 鍵皆可互動）</div>
+      <div class="kb-list" id="kb-list"></div>
+      <div class="sh-modal-footer">
+        <button type="button" class="sh-item tool-btn" id="btn-kb-reset">恢復預設</button>
+        <button type="button" class="sh-item tool-btn" id="btn-close-keybind" data-i18n="return_btn">返回</button>
       </div>
     </div>
   </div>
@@ -2202,7 +2359,7 @@
     zh: {
       lang_name: '繁體中文',
       title_sub: '顯影於暗房的幽靈 — CHRONOS-6x6',
-      enter_lobby: '進入大廳',
+      enter_lobby: '點擊任意處開始遊戲',
       options: '系統設定',
       paused: '暫停',
       resume: '繼續遊戲',
@@ -2386,7 +2543,7 @@
     en: {
       lang_name: 'English',
       title_sub: 'PHANTOM OF THE DARKROOM — CHRONOS-6x6',
-      enter_lobby: 'ENTER LOBBY',
+      enter_lobby: 'CLICK ANYWHERE TO START',
       options: 'OPTIONS',
       paused: 'PAUSED',
       resume: 'RESUME',
@@ -2893,40 +3050,94 @@
     setTimeout(() => realignViewport(true), 60);
     setTimeout(() => realignViewport(true), 240);
   }
+  let allowGameExit = false;
+  let manualFsExit = false;
+  let exitConfirmWasFs = false;
+  let lastBackPromptAt = 0;
+
+  function openExitConfirmModal() {
+    if (allowGameExit) return;
+    const now = performance.now();
+    if (now - lastBackPromptAt < 220) return;
+    lastBackPromptAt = now;
+    const modal = document.getElementById('exit-confirm-modal');
+    if (!modal || modal.classList.contains('open')) return;
+    exitConfirmWasFs = isFullscreenActive() || isMobileMode;
+    clearMoveInputs();
+    AudioFX.uiClick();
+    modal.classList.add('open');
+  }
+
+  function closeExitConfirmModal() {
+    const modal = document.getElementById('exit-confirm-modal');
+    if (modal) modal.classList.remove('open');
+    AudioFX.uiClick();
+    if (exitConfirmWasFs || isMobileMode) {
+      requestFullscreenAndLandscape();
+    }
+  }
+
+  function forceCloseGame() {
+    allowGameExit = true;
+    const modal = document.getElementById('exit-confirm-modal');
+    if (modal) modal.classList.remove('open');
+    try { window.open('', '_self'); } catch (_) {}
+    try { window.close(); } catch (_) {}
+    try { self.close(); } catch (_) {}
+    try { if (window.top && window.top !== window) window.top.close(); } catch (_) {}
+    setTimeout(() => {
+      try { window.close(); } catch (_) {}
+      try { window.location.replace('about:blank'); } catch (_) {}
+      try { document.documentElement.innerHTML = ''; } catch (_) {}
+    }, 80);
+  }
+
   function armMobileFullscreenGuard() {
     if (mobileFsGuardArmed) return;
     mobileFsGuardArmed = true;
-    try { history.pushState({ sumiFsLock: 1 }, ''); } catch (_) {}
+    try {
+      history.replaceState({ sumiFsRoot: 1 }, '');
+      history.pushState({ sumiFsLock: 1 }, '');
+    } catch (_) {}
     window.addEventListener('popstate', () => {
-      if (!isMobileMode) return;
+      if (allowGameExit) return;
       try { history.pushState({ sumiFsLock: 1 }, ''); } catch (_) {}
-      requestFullscreenAndLandscape();
+      if (isMobileMode && !isFullscreenActive()) requestFullscreenAndLandscape();
+      openExitConfirmModal();
     });
     const reenter = () => {
+      if (allowGameExit || manualFsExit) return;
       if (!isMobileMode) return;
       if (!isFullscreenActive()) requestFullscreenAndLandscape();
       realignViewport(true);
     };
-    document.addEventListener('fullscreenchange', () => {
+    const onFsChange = () => {
       realignViewport(true);
-      if (isMobileMode && !isFullscreenActive()) requestFullscreenAndLandscape();
-    });
-    document.addEventListener('webkitfullscreenchange', () => {
-      realignViewport(true);
-      if (isMobileMode && !isFullscreenActive()) requestFullscreenAndLandscape();
-    });
+      if (allowGameExit || manualFsExit) return;
+      if (isMobileMode && !isFullscreenActive()) {
+        requestFullscreenAndLandscape();
+        openExitConfirmModal();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     window.addEventListener('pointerdown', reenter, { capture: true, passive: true });
     window.addEventListener('touchend', reenter, { capture: true, passive: true });
     setInterval(() => {
-      if (!isMobileMode) return;
+      if (allowGameExit || manualFsExit || !isMobileMode) return;
       realignViewport(false);
       if (!isFullscreenActive()) requestFullscreenAndLandscape();
     }, 650);
   }
+  // Arm Back-key guard immediately for both desktop & mobile browsers
+  armMobileFullscreenGuard();
+
   async function toggleFullscreen() {
     AudioFX.unlock();
     try {
       if (isFullscreenActive()) {
+        manualFsExit = true;
+        setTimeout(() => { manualFsExit = false; }, 700);
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
       } else {
@@ -3928,6 +4139,7 @@
     }
     updatePeijiOverheadDom();
     updateSumiOverheadDom();
+    saveGameProgress(false);
 
     updateHudDom();
   }
@@ -5285,8 +5497,16 @@
   const receptionModal = document.getElementById('reception-modal');
   const secretSysModal = document.getElementById('secret-sys-modal');
   const arenaConsoleModal = document.getElementById('arena-console-modal');
+  const keybindModal = document.getElementById('keybind-modal');
+  const exitConfirmModal = document.getElementById('exit-confirm-modal');
   const archiveLinesList = document.getElementById('archive-lines-list');
-  function isGamePaused() { return editingLayout || pauseModal.classList.contains('open') || optionsModal.classList.contains('open') || galleryModal.classList.contains('open') || archiveModal.classList.contains('open') || receptionModal.classList.contains('open') || secretSysModal.classList.contains('open') || (arenaConsoleModal && arenaConsoleModal.classList.contains('open')); }
+  function isGamePaused() { return editingLayout || pauseModal.classList.contains('open') || optionsModal.classList.contains('open') || galleryModal.classList.contains('open') || archiveModal.classList.contains('open') || receptionModal.classList.contains('open') || secretSysModal.classList.contains('open') || (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) || (keybindModal && keybindModal.classList.contains('open')) || (exitConfirmModal && exitConfirmModal.classList.contains('open')); }
+
+  const btnExitYes = document.getElementById('btn-exit-yes');
+  const btnExitNo = document.getElementById('btn-exit-no');
+  if (btnExitYes) btnExitYes.addEventListener('click', () => forceCloseGame());
+  if (btnExitNo) btnExitNo.addEventListener('click', () => closeExitConfirmModal());
+  if (exitConfirmModal) exitConfirmModal.addEventListener('click', (ev) => { if (ev.target === exitConfirmModal) closeExitConfirmModal(); });
 
   const acCntVal = document.getElementById('ac-cnt-val');
   const acNoteTitle = document.getElementById('ac-note-title');
@@ -5332,6 +5552,7 @@
   document.getElementById('btn-ac-apply').addEventListener('click', () => {
     AudioFX.uiClick();
     spawnEnemies();
+    saveGameProgress(true);
     arenaConsoleModal.classList.remove('open');
     spawnFloatingText(ARENA_DOOR_X + 60, groundY - 96, currentLang === 'en' ? 'TARGETS DEPLOYED' : '標靶部署完成', '#e4dec9', 12);
   });
@@ -5340,9 +5561,18 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.key === 'Escape') {
+    if (typeof KeybindManager !== 'undefined' && KeybindManager.handleKeyCapture(e)) return;
+    if (e.key === 'BrowserBack' || e.key === 'GoBack') {
+      e.preventDefault();
+      openExitConfirmModal();
+      return;
+    }
+    const isPauseKey = e.key === 'Escape' || (typeof KeybindManager !== 'undefined' && KeybindManager.matchKb('pause', e.code));
+    if (isPauseKey) {
+      if (exitConfirmModal && exitConfirmModal.classList.contains('open')) { closeExitConfirmModal(); return; }
       if (state.mediaOpen) closeMediaXmb();
       else if (state.elevOpen) closeElevatorDial();
+      else if (keybindModal && keybindModal.classList.contains('open')) keybindModal.classList.remove('open');
       else if (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) arenaConsoleModal.classList.remove('open');
       else if (secretSysModal.classList.contains('open')) secretSysModal.classList.remove('open');
       else if (receptionModal.classList.contains('open')) receptionModal.classList.remove('open');
@@ -5365,29 +5595,33 @@
     }
     if (isGamePaused()) return;
     const k = e.key.toLowerCase();
+    const code = e.code;
+    const mKb = (act) => (typeof KeybindManager !== 'undefined' && KeybindManager.matchKb(act, code));
     if (state.mediaOpen) {
-      if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); stepMediaCat(-1); }
-      else if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); stepMediaCat(1); }
-      else if (k === 'w' || e.key === 'ArrowUp') { e.preventDefault(); stepMediaItem(-1); }
-      else if (k === 's' || e.key === 'ArrowDown') { e.preventDefault(); stepMediaItem(1); }
-      else if (k === 'e' || k === 'f' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmMediaXmb(); }
+      if (mKb('left') || e.key === 'ArrowLeft') { e.preventDefault(); stepMediaCat(-1); }
+      else if (mKb('right') || e.key === 'ArrowRight') { e.preventDefault(); stepMediaCat(1); }
+      else if (mKb('jump') || e.key === 'ArrowUp') { e.preventDefault(); stepMediaItem(-1); }
+      else if (mKb('down') || e.key === 'ArrowDown') { e.preventDefault(); stepMediaItem(1); }
+      else if (mKb('interact') || k === 'f' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmMediaXmb(); }
       return;
     }
     if (state.elevOpen) {
-      if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); stepElevatorTurret(-1); }
-      else if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); stepElevatorTurret(1); }
-      else if (k === 'e' || k === 'f' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmElevatorTurret(); }
+      if (mKb('left') || e.key === 'ArrowLeft') { e.preventDefault(); stepElevatorTurret(-1); }
+      else if (mKb('right') || e.key === 'ArrowRight') { e.preventDefault(); stepElevatorTurret(1); }
+      else if (mKb('interact') || k === 'f' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmElevatorTurret(); }
       return;
     }
-    if (k === 'e' || k === 'f' || e.key === 'Enter') { if (state.nearInteract) { e.preventDefault(); triggerContextInteract(); return; } }
-    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
-    else if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
-    else if (k === 's' || e.key === 'ArrowDown') { e.preventDefault(); keys.down = true; }
-    else if (k === 'w' || e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); triggerJump(); }
-    else if (e.key === 'Shift') triggerDash();
-    else if (k === 'j') triggerBasicAttack();
-    else if (k === 'k') triggerFreezeSkill();
-    else if (k === 'l' || k === 'q') triggerUltimate();
+    if (state.nearInteract && (mKb('interact') || k === 'f' || e.key === 'Enter')) {
+      e.preventDefault(); triggerContextInteract(); return;
+    }
+    if (mKb('left') || e.key === 'ArrowLeft') keys.left = true;
+    else if (mKb('right') || e.key === 'ArrowRight') keys.right = true;
+    else if (mKb('down') || e.key === 'ArrowDown') { e.preventDefault(); keys.down = true; }
+    else if (mKb('jump') || e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); triggerJump(); }
+    else if (mKb('dash')) triggerDash();
+    else if (mKb('attack')) triggerBasicAttack();
+    else if (mKb('skill')) triggerFreezeSkill();
+    else if (mKb('ult') || k === 'q') triggerUltimate();
     else if (k === 'r') spawnEnemies();
   });
   function clearMoveInputs() {
@@ -5398,14 +5632,17 @@
   }
   window.addEventListener('blur', clearMoveInputs);
   window.addEventListener('keyup', (e) => {
-    const k = e.key.toLowerCase();
-    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
-    else if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
-    else if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+    const code = e.code;
+    const mKb = (act) => (typeof KeybindManager !== 'undefined' && KeybindManager.matchKb(act, code));
+    if (mKb('left') || e.key === 'ArrowLeft') keys.left = false;
+    else if (mKb('right') || e.key === 'ArrowRight') keys.right = false;
+    else if (mKb('down') || e.key === 'ArrowDown') keys.down = false;
   });
 
   canvas.addEventListener('mousedown', (e) => {
+    if (typeof KeybindManager !== 'undefined' && KeybindManager.isListening()) return;
     if (isMobileMode || editingLayout || !titleScreen.classList.contains('hidden') || isGamePaused()) return;
+    const mCode = 'Mouse' + e.button;
     if (e.button === 0) {
       const pt = clientToRoot(e.clientX, e.clientY);
       const clickWx = (pt.x / ROOT_W) * viewW + state.cameraX;
@@ -5413,10 +5650,18 @@
         triggerContextInteract();
         return;
       }
-      if (state.zone === 'arena') triggerBasicAttack();
-    } else if (e.button === 2 && state.zone === 'arena') {
-      triggerFreezeSkill();
     }
+    if (typeof KeybindManager !== 'undefined') {
+      const act = KeybindManager.findKbAction(mCode);
+      if (act === 'attack' && state.zone === 'arena') { triggerBasicAttack(); return; }
+      if (act === 'skill' && state.zone === 'arena') { triggerFreezeSkill(); return; }
+      if (act === 'ult' && state.zone === 'arena') { triggerUltimate(); return; }
+      if (act === 'dash') { triggerDash(); return; }
+      if (act === 'jump') { triggerJump(); return; }
+      if (act === 'interact' && state.nearInteract) { triggerContextInteract(); return; }
+    }
+    if (e.button === 0 && state.zone === 'arena') triggerBasicAttack();
+    else if (e.button === 2 && state.zone === 'arena') triggerFreezeSkill();
   });
 
   const elevTurret = document.getElementById('elev-turret');
@@ -5885,14 +6130,94 @@
     }
   }
 
+  const PROGRESS_STORAGE_KEY = 'sumi205x_progress_v1';
+  let lastProgressSaveTs = 0;
+
+  function saveGameProgress(force = false) {
+    if (!titleScreen || !titleScreen.classList.contains('hidden')) return;
+    const now = performance.now();
+    if (!force && now - lastProgressSaveTs < 1200) return;
+    lastProgressSaveTs = now;
+    try {
+      const p = state.player;
+      const payload = {
+        v: 1,
+        zone: state.zone,
+        x: Math.round(p.x * 10) / 10,
+        y: Math.round(p.y * 10) / 10,
+        facing: p.facing >= 0 ? 1 : -1,
+        cameraX: Math.round(state.cameraX * 10) / 10,
+        hp: Math.round(p.hp),
+        film: p.film,
+        energy: Math.round(p.energy),
+        allyPeakDmg: state.allyPeakDmg,
+        acbRecord: { ...acbRecord },
+        arenaConfig: { ...arenaConfig }
+      };
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadGameProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object' || !ZONES[data.zone]) return null;
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function startExperience() {
-    if (state.transitioning) return;
+    if (state.transitioning || optionsModal.classList.contains('open')) return;
     AudioFX.unlock();
     state.transitioning = true;
     zoneFade.classList.add('active');
+    const saved = loadGameProgress();
     setTimeout(() => {
       titleScreen.classList.add('hidden');
-      enterZone('lobby', true);
+      if (saved) {
+        if (saved.acbRecord && typeof saved.acbRecord === 'object') {
+          Object.assign(acbRecord, saved.acbRecord);
+        }
+        if (saved.arenaConfig && typeof saved.arenaConfig === 'object') {
+          if (['drone', 'h01', 'mixed'].includes(saved.arenaConfig.type)) arenaConfig.type = saved.arenaConfig.type;
+          if (typeof saved.arenaConfig.count === 'number') arenaConfig.count = Math.max(1, Math.min(5, Math.round(saved.arenaConfig.count)));
+          if (typeof saved.arenaConfig.attackPlayer === 'boolean') arenaConfig.attackPlayer = saved.arenaConfig.attackPlayer;
+          if (typeof saved.arenaConfig.invincible === 'boolean') arenaConfig.invincible = saved.arenaConfig.invincible;
+        }
+        if (typeof saved.allyPeakDmg === 'number' && Number.isFinite(saved.allyPeakDmg)) {
+          state.allyPeakDmg = saved.allyPeakDmg;
+        }
+        enterZone(saved.zone, true);
+        const z = ZONES[saved.zone];
+        const p = state.player;
+        if (typeof saved.x === 'number' && Number.isFinite(saved.x)) {
+          p.x = Math.max(44, Math.min(z.worldW - 44, saved.x));
+        }
+        if (typeof saved.y === 'number' && Number.isFinite(saved.y)) {
+          p.y = Math.max(40, Math.min(groundY, saved.y));
+          p.grounded = p.y >= groundY - 1;
+        }
+        if (saved.facing === 1 || saved.facing === -1) p.facing = saved.facing;
+        if (typeof saved.hp === 'number' && Number.isFinite(saved.hp)) p.hp = Math.max(1, Math.min(p.maxHp, saved.hp));
+        if (typeof saved.film === 'number' && Number.isFinite(saved.film)) p.film = Math.max(0, Math.min(p.maxFilm, Math.round(saved.film)));
+        if (typeof saved.energy === 'number' && Number.isFinite(saved.energy)) p.energy = Math.max(0, Math.min(p.maxEnergy, saved.energy));
+        if (typeof saved.cameraX === 'number' && Number.isFinite(saved.cameraX)) {
+          state.cameraX = Math.max(0, Math.min(Math.max(0, z.worldW - viewW), saved.cameraX));
+        } else {
+          state.cameraX = Math.max(0, Math.min(Math.max(0, z.worldW - viewW), p.x - viewW * 0.42));
+        }
+        if (saved.zone === 'arena') spawnEnemies();
+        updateHudDom();
+      } else {
+        enterZone('lobby', true);
+      }
+      if (typeof AudioAssetManager !== 'undefined' && AudioAssetManager.syncZoneBgm) {
+        AudioAssetManager.syncZoneBgm(state.zone, false);
+      }
       setTimeout(() => {
         zoneFade.classList.remove('active');
         state.transitioning = false;
@@ -5901,14 +6226,24 @@
   }
   function toggleStageMode() { AudioFX.uiClick(); stageMode = stageMode === 'white' ? 'darkroom' : 'white'; renderOptionBars(); }
 
-  document.getElementById('btn-start-game').addEventListener('click', () => {
+  titleScreen.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-title-options')) return;
     startExperience();
-    if (typeof AudioAssetManager !== 'undefined' && AudioAssetManager.syncZoneBgm) {
-      AudioAssetManager.syncZoneBgm(state.zone, false);
-    }
   });
-  document.getElementById('btn-title-options').addEventListener('click', () => { AudioFX.unlock(); optionsModal.classList.add('open'); });
-  document.getElementById('btn-pause').addEventListener('click', () => { AudioFX.unlock(); AudioFX.uiClick(); pauseModal.classList.add('open'); });
+  document.getElementById('btn-start-game').addEventListener('click', (e) => {
+    e.stopPropagation();
+    startExperience();
+  });
+  document.getElementById('btn-title-options').addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioFX.unlock();
+    AudioFX.uiClick();
+    optionsModal.classList.add('open');
+  });
+  document.getElementById('btn-pause').addEventListener('click', () => { saveGameProgress(true); AudioFX.unlock(); AudioFX.uiClick(); pauseModal.classList.add('open'); });
+  window.addEventListener('pagehide', () => saveGameProgress(true));
+  window.addEventListener('beforeunload', () => saveGameProgress(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGameProgress(true); });
   document.getElementById('btn-resume').addEventListener('click', () => { AudioFX.uiClick(); pauseModal.classList.remove('open'); });
   document.getElementById('btn-close-pause').addEventListener('click', () => { AudioFX.uiClick(); pauseModal.classList.remove('open'); });
   pauseModal.addEventListener('click', (e) => { if (e.target === pauseModal) pauseModal.classList.remove('open'); });
@@ -7564,12 +7899,227 @@
     }, { passive: false });
   }
 
+  // ==================== KEYBOARD / MOUSE & GAMEPAD KEYBIND MANAGER ====================
+  const KeybindManager = (() => {
+    const STORAGE_KEY = 'acb205x_keybinds_v1';
+    const ACTIONS = [
+      { id: 'left',     zh: '向左移動',       en: 'Move Left',      gpEditable: false },
+      { id: 'right',    zh: '向右移動',       en: 'Move Right',     gpEditable: false },
+      { id: 'down',     zh: '下蹲 / 滑鏟',    en: 'Crouch / Slide', gpEditable: false },
+      { id: 'jump',     zh: '跳躍',           en: 'Jump',           gpEditable: true  },
+      { id: 'interact', zh: '互動',           en: 'Interact',       gpEditable: true  },
+      { id: 'attack',   zh: '普攻 / 快門連擊', en: 'Shutter Attack', gpEditable: true  },
+      { id: 'skill',    zh: '戰技 / 定格顯影', en: 'Freeze Skill',   gpEditable: true  },
+      { id: 'ult',      zh: '終結技 / 永恆暗房', en: 'Ultimate',     gpEditable: true  },
+      { id: 'dash',     zh: '閃避 / 滑鏟',    en: 'Dash / Slide',   gpEditable: true  },
+      { id: 'pause',    zh: '暫停選單',       en: 'Pause Menu',     gpEditable: true  }
+    ];
+    const DEFAULT_KB = {
+      left: 'KeyA', right: 'KeyD', down: 'KeyS', jump: 'KeyW',
+      interact: 'KeyE', attack: 'KeyJ', skill: 'KeyK', ult: 'KeyL',
+      dash: 'ShiftLeft', pause: 'Escape'
+    };
+    const DEFAULT_GP = {
+      jump: 0, interact: 0, attack: 2, skill: 3, ult: 7, dash: 1, pause: 9
+    };
+
+    let kb = Object.assign({}, DEFAULT_KB);
+    let gp = Object.assign({}, DEFAULT_GP);
+    let activeTab = 'kb';
+    let listeningAction = null; // null or action id
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.kb) kb = Object.assign({}, DEFAULT_KB, parsed.kb);
+          if (parsed && parsed.gp) gp = Object.assign({}, DEFAULT_GP, parsed.gp);
+        }
+      } catch (_) {}
+    }
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ kb, gp })); } catch (_) {}
+      if (typeof GamepadManager !== 'undefined') GamepadManager.refreshGlyphs();
+    }
+    load();
+
+    function formatKbCode(code) {
+      if (!code) return '---';
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      const map = {
+        Space: 'SPACE', ShiftLeft: 'SHIFT', ShiftRight: 'R-SHIFT',
+        ControlLeft: 'CTRL', ControlRight: 'R-CTRL', AltLeft: 'ALT',
+        ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
+        Escape: 'ESC', Enter: 'ENTER', Tab: 'TAB',
+        Mouse0: '滑鼠左鍵', Mouse1: '滑鼠中鍵', Mouse2: '滑鼠右鍵',
+        Mouse3: '滑鼠側鍵1', Mouse4: '滑鼠側鍵2'
+      };
+      return map[code] || code.toUpperCase();
+    }
+    function formatGpBtn(idx, isPs) {
+      const xbox = ['A','B','X','Y','LB','RB','LT','RT','View','Menu','LS','RS','D↑','D↓','D←','D→','Home'];
+      const ps   = ['×','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','D↑','D↓','D←','D→','PS'];
+      const arr = isPs ? ps : xbox;
+      return arr[idx] !== undefined ? arr[idx] : ('BTN ' + idx);
+    }
+
+    const kbListEl = document.getElementById('kb-list');
+    const kbTabKb = document.getElementById('kb-tab-kb');
+    const kbTabGp = document.getElementById('kb-tab-gp');
+    const kbHintEl = document.getElementById('kb-hint-text');
+
+    function renderList() {
+      if (!kbListEl) return;
+      const isPs = (typeof GamepadManager !== 'undefined' && GamepadManager.getGlyphStyle() === 'ps');
+      kbTabKb.classList.toggle('active', activeTab === 'kb');
+      kbTabGp.classList.toggle('active', activeTab === 'gp');
+      kbListEl.innerHTML = '';
+      ACTIONS.forEach((act) => {
+        if (activeTab === 'gp' && !act.gpEditable) return;
+        const row = document.createElement('div');
+        row.className = 'kb-row' + (listeningAction === act.id ? ' listening' : '');
+        row.dataset.kbact = act.id;
+        const lbl = document.createElement('div');
+        lbl.className = 'kb-action-lbl';
+        lbl.textContent = currentLang === 'en' ? act.en : act.zh;
+        const cap = document.createElement('div');
+        cap.className = 'kb-bind-cap';
+        if (listeningAction === act.id) {
+          cap.textContent = activeTab === 'kb' ? '請按下按鍵 / 滑鼠...' : '請按下手把按鍵...';
+        } else if (activeTab === 'kb') {
+          cap.textContent = formatKbCode(kb[act.id]);
+        } else {
+          const base = formatGpBtn(gp[act.id], isPs);
+          cap.textContent = act.id === 'interact' ? (base + ' / LS↑') : base;
+        }
+        row.appendChild(lbl);
+        row.appendChild(cap);
+        row.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          AudioFX.uiClick();
+          listeningAction = (listeningAction === act.id) ? null : act.id;
+          renderList();
+        });
+        kbListEl.appendChild(row);
+      });
+      if (kbHintEl) {
+        kbHintEl.textContent = activeTab === 'kb'
+          ? '點選項目後按下任意鍵盤按鍵或滑鼠按鍵即可重新映射（ESC 取消錄製）'
+          : '點選或按確認後按下任意手把按鍵重新映射（蘑菇頭上推與 A/× 鍵皆預設支援互動）';
+      }
+      if (typeof GamepadManager !== 'undefined') GamepadManager.syncFocusNow();
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      listeningAction = null;
+      renderList();
+    }
+
+    function open() {
+      AudioFX.uiClick();
+      listeningAction = null;
+      if (typeof GamepadManager !== 'undefined' && GamepadManager.isGamepadMode()) activeTab = 'gp';
+      renderList();
+      keybindModal.classList.add('open');
+      if (typeof GamepadManager !== 'undefined') GamepadManager.syncFocusNow(true);
+    }
+
+    function handleKeyCapture(e) {
+      if (!keybindModal || !keybindModal.classList.contains('open') || !listeningAction || activeTab !== 'kb') return false;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape' && listeningAction !== 'pause') {
+        listeningAction = null;
+        renderList();
+        return true;
+      }
+      kb[listeningAction] = e.code;
+      listeningAction = null;
+      AudioFX.detentClick();
+      save();
+      renderList();
+      return true;
+    }
+
+    window.addEventListener('mousedown', (e) => {
+      if (!keybindModal || !keybindModal.classList.contains('open') || !listeningAction || activeTab !== 'kb') return;
+      if (e.target && e.target.closest && e.target.closest('.kb-tabs, .sh-modal-footer')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      kb[listeningAction] = 'Mouse' + e.button;
+      listeningAction = null;
+      AudioFX.detentClick();
+      save();
+      renderList();
+    }, true);
+
+    function handleGpCapture(btnIdx) {
+      if (!keybindModal || !keybindModal.classList.contains('open') || !listeningAction || activeTab !== 'gp') return false;
+      gp[listeningAction] = btnIdx;
+      listeningAction = null;
+      AudioFX.detentClick();
+      save();
+      renderList();
+      return true;
+    }
+
+    if (kbTabKb) kbTabKb.addEventListener('click', () => { AudioFX.uiClick(); setTab('kb'); });
+    if (kbTabGp) kbTabGp.addEventListener('click', () => { AudioFX.uiClick(); setTab('gp'); });
+    const btnKbReset = document.getElementById('btn-kb-reset');
+    if (btnKbReset) btnKbReset.addEventListener('click', () => {
+      AudioFX.elevDing();
+      if (activeTab === 'kb') kb = Object.assign({}, DEFAULT_KB);
+      else gp = Object.assign({}, DEFAULT_GP);
+      listeningAction = null;
+      save();
+      renderList();
+    });
+    const btnCloseKb = document.getElementById('btn-close-keybind');
+    if (btnCloseKb) btnCloseKb.addEventListener('click', () => {
+      AudioFX.uiClick(); listeningAction = null; keybindModal.classList.remove('open');
+    });
+    if (keybindModal) keybindModal.addEventListener('click', (ev) => {
+      if (ev.target === keybindModal) { AudioFX.uiClick(); listeningAction = null; keybindModal.classList.remove('open'); }
+    });
+    const optKeybinds = document.getElementById('opt-keybinds');
+    if (optKeybinds) optKeybinds.addEventListener('click', open);
+
+    function matchKb(actionId, code) {
+      const bound = kb[actionId];
+      if (bound === code) return true;
+      if (bound === 'ShiftLeft' && code === 'ShiftRight') return true;
+      if (bound === 'ShiftRight' && code === 'ShiftLeft') return true;
+      return false;
+    }
+    function findKbAction(code) {
+      for (const act of ACTIONS) {
+        if (kb[act.id] === code) return act.id;
+      }
+      return null;
+    }
+
+    return {
+      open, setTab, renderList, matchKb, findKbAction,
+      handleKeyCapture, handleGpCapture, formatKbCode, formatGpBtn,
+      isListening: () => !!listeningAction,
+      isListeningGp: () => !!(keybindModal && keybindModal.classList.contains('open') && listeningAction && activeTab === 'gp'),
+      cancelListen: () => { listeningAction = null; renderList(); },
+      getActiveTab: () => activeTab,
+      getKb: () => kb,
+      getGp: () => gp
+    };
+  })();
+
   // ==================== GAMEPAD ADAPTATION & AUTO-DETECTION MANAGER ====================
   const GamepadManager = (() => {
     let gamepadMode = false;
     let glyphStyle = 'xbox'; // 'xbox' | 'ps'
     let activeGpIndex = -1;
     let prevBtns = [];
+    let prevStickUp = false;
     let navHoldTimer = 0;
     let navHeldDirX = 0;
     let navHeldDirY = 0;
@@ -7594,18 +8144,20 @@
     }
 
     function applyButtonGlyphs() {
+      const gpB = KeybindManager.getGp();
+      const kbB = KeybindManager.getKb();
       if (gamepadMode) {
         const isPs = glyphStyle === 'ps';
-        if (dAtkKey) dAtkKey.textContent = isPs ? '□' : 'X';
-        if (dSkillKey) dSkillKey.textContent = isPs ? '△' : 'Y';
-        if (dUltKey) dUltKey.textContent = isPs ? 'R2' : 'RT';
+        if (dAtkKey) dAtkKey.textContent = KeybindManager.formatGpBtn(gpB.attack, isPs);
+        if (dSkillKey) dSkillKey.textContent = KeybindManager.formatGpBtn(gpB.skill, isPs);
+        if (dUltKey) dUltKey.textContent = KeybindManager.formatGpBtn(gpB.ult, isPs);
         if (capConfirmEl) capConfirmEl.textContent = isPs ? '×' : 'A';
         if (capBackEl) capBackEl.textContent = isPs ? '○' : 'B';
         if (secretKeysEl) secretKeysEl.innerHTML = isPs ? '<kbd>×</kbd> / <kbd>○</kbd>' : '<kbd>A</kbd> / <kbd>B</kbd>';
       } else {
-        if (dAtkKey) dAtkKey.textContent = 'J';
-        if (dSkillKey) dSkillKey.textContent = 'K';
-        if (dUltKey) dUltKey.textContent = 'L';
+        if (dAtkKey) dAtkKey.textContent = KeybindManager.formatKbCode(kbB.attack);
+        if (dSkillKey) dSkillKey.textContent = KeybindManager.formatKbCode(kbB.skill);
+        if (dUltKey) dUltKey.textContent = KeybindManager.formatKbCode(kbB.ult);
         if (secretKeysEl) secretKeysEl.innerHTML = '<kbd>ESC</kbd> / <kbd>ENTER</kbd>';
       }
     }
@@ -7636,7 +8188,7 @@
     }
 
     // Auto-switch back when keyboard, mouse, or touch input is used
-    window.addEventListener('keydown', () => { if (gamepadMode) setGamepadMode(false); }, { passive: true });
+    window.addEventListener('keydown', () => { if (gamepadMode && !KeybindManager.isListening()) setGamepadMode(false); }, { passive: true });
     window.addEventListener('touchstart', () => { if (gamepadMode) setGamepadMode(false); }, { passive: true });
     window.addEventListener('pointermove', (e) => {
       if (gamepadMode && e.pointerType === 'mouse' && (Math.abs(e.movementX) > 3 || Math.abs(e.movementY) > 3)) {
@@ -7667,8 +8219,20 @@
     function getActiveMenuContext() {
       const bootLoader = document.getElementById('audio-boot-loader');
       if (bootLoader && bootLoader.classList.contains('active')) return { key: 'boot', items: [] };
+      if (keybindModal && keybindModal.classList.contains('open')) {
+        const items = Array.from(keybindModal.querySelectorAll('.kb-tab-btn, .kb-row, #btn-kb-reset, #btn-close-keybind')).filter(isVisibleEl);
+        return { key: 'keybind', items };
+      }
+      if (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) {
+        const items = Array.from(arenaConsoleModal.querySelectorAll('.ac-chip, #btn-ac-apply, #btn-ac-close')).filter(isVisibleEl);
+        return { key: 'arena_console', items };
+      }
       if (secretSysModal.classList.contains('open')) {
         return { key: 'secret', items: [document.getElementById('btn-close-secret-sys')].filter(isVisibleEl) };
+      }
+      if (receptionModal && receptionModal.classList.contains('open')) {
+        const items = Array.from(receptionModal.querySelectorAll('button, .sh-item')).filter(isVisibleEl);
+        return { key: 'reception', items };
       }
       if (optionsModal.classList.contains('open')) {
         const rows = Array.from(optionsModal.querySelectorAll('.sh-opt-row, #btn-opt-reload-now, #btn-close-options')).filter(isVisibleEl);
@@ -7679,15 +8243,19 @@
         return { key: 'pause', items: btns };
       }
       if (galleryModal.classList.contains('open')) {
-        const btns = Array.from(galleryModal.querySelectorAll('.gal-char-btn, .gal-tab-btn, .gal-motion-btn, #btn-gal-play, #btn-gal-bg, #btn-close-gallery')).filter(isVisibleEl);
+        const btns = Array.from(galleryModal.querySelectorAll('.gal-tab, .gal-m-btn, .gal-ctrl-btn, #btn-close-gallery')).filter(isVisibleEl);
         return { key: 'gallery', items: btns };
       }
+      if (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) {
+        const btns = Array.from(arenaConsoleModal.querySelectorAll('.ac-chip, .sh-item')).filter(isVisibleEl);
+        return { key: 'arena_console', items: btns };
+      }
       if (archiveModal.classList.contains('open')) {
-        const btns = Array.from(archiveModal.querySelectorAll('.arc-tab-btn, .arc-char-btn, #btn-close-archive')).filter(isVisibleEl);
+        const btns = Array.from(archiveModal.querySelectorAll('.gal-tab, .arc-item, .arc-lore-card, #btn-close-archive')).filter(isVisibleEl);
         return { key: 'archive', items: btns };
       }
       if (!titleScreen.classList.contains('hidden')) {
-        const btns = Array.from(titleScreen.querySelectorAll('.title-menu-btn')).filter(isVisibleEl);
+        const btns = Array.from(titleScreen.querySelectorAll('#btn-start-game, #btn-title-options')).filter(isVisibleEl);
         return { key: 'title', items: btns };
       }
       return { key: 'gameplay', items: [] };
@@ -7740,11 +8308,24 @@
     }
 
     function closeActiveModal() {
-      if (secretSysModal.classList.contains('open')) { AudioFX.uiClick(); secretSysModal.classList.remove('open'); }
-      else if (optionsModal.classList.contains('open')) { AudioFX.uiClick(); optionsModal.classList.remove('open'); }
-      else if (galleryModal.classList.contains('open')) { AudioFX.uiClick(); galleryModal.classList.remove('open'); }
-      else if (archiveModal.classList.contains('open')) { AudioFX.uiClick(); archiveModal.classList.remove('open'); }
-      else if (pauseModal.classList.contains('open')) { AudioFX.uiClick(); pauseModal.classList.remove('open'); }
+      if (keybindModal && keybindModal.classList.contains('open')) {
+        if (KeybindManager.isListening()) { KeybindManager.cancelListen(); return; }
+        AudioFX.uiClick(); keybindModal.classList.remove('open');
+      } else if (arenaConsoleModal && arenaConsoleModal.classList.contains('open')) {
+        AudioFX.uiClick(); arenaConsoleModal.classList.remove('open');
+      } else if (secretSysModal.classList.contains('open')) {
+        AudioFX.uiClick(); secretSysModal.classList.remove('open');
+      } else if (receptionModal && receptionModal.classList.contains('open')) {
+        AudioFX.uiClick(); receptionModal.classList.remove('open');
+      } else if (optionsModal.classList.contains('open')) {
+        AudioFX.uiClick(); optionsModal.classList.remove('open');
+      } else if (galleryModal.classList.contains('open')) {
+        AudioFX.uiClick(); galleryModal.classList.remove('open');
+      } else if (archiveModal.classList.contains('open')) {
+        AudioFX.uiClick(); archiveModal.classList.remove('open');
+      } else if (pauseModal.classList.contains('open')) {
+        AudioFX.uiClick(); pauseModal.classList.remove('open');
+      }
       syncMenuFocus(true);
     }
 
@@ -7775,9 +8356,10 @@
 
       const ax = (gp.axes && gp.axes.length > 0) ? gp.axes[0] : 0;
       const ay = (gp.axes && gp.axes.length > 1) ? gp.axes[1] : 0;
+      const ry = (gp.axes && gp.axes.length > 3) ? gp.axes[3] : 0;
 
       // Auto-detect any button or stick movement to enter Gamepad Mode seamlessly
-      let anyActive = Math.abs(ax) > 0.28 || Math.abs(ay) > 0.28;
+      let anyActive = Math.abs(ax) > 0.28 || Math.abs(ay) > 0.28 || Math.abs(ry) > 0.32;
       const curBtns = [];
       const bLen = gp.buttons ? gp.buttons.length : 0;
       for (let i = 0; i < bLen; i++) {
@@ -7790,9 +8372,27 @@
       }
 
       const justPressed = (idx) => !!(curBtns[idx] && !prevBtns[idx]);
+      const stickUpNow = ay < -0.60 && Math.abs(ay) > Math.abs(ax) * 1.1;
+      const stickUpJust = stickUpNow && !prevStickUp;
+
+      // Gamepad live keybinding capture
+      if (KeybindManager.isListeningGp()) {
+        for (let i = 0; i < bLen; i++) {
+          if (justPressed(i)) {
+            KeybindManager.handleGpCapture(i);
+            prevBtns = curBtns;
+            prevStickUp = stickUpNow;
+            return;
+          }
+        }
+        prevBtns = curBtns;
+        prevStickUp = stickUpNow;
+        return;
+      }
 
       if (!gamepadMode) {
         prevBtns = curBtns;
+        prevStickUp = stickUpNow;
         return;
       }
 
@@ -7828,36 +8428,69 @@
         navHoldTimer = 0;
       }
 
+      const gpB = KeybindManager.getGp();
       const menuCtx = getActiveMenuContext();
 
-      // 1. Menu / Modal Navigation Mode
+      // 1. Menu / Modal Navigation Mode (ALL UIs optimized for Gamepad)
       if (menuCtx.key !== 'gameplay') {
         gpHeld.left = false; gpHeld.right = false; gpHeld.down = false; gpHeld.moveMag = 0;
         if (menuCtx.key !== 'boot') {
+          // LB / RB quick tab switch in Keybind, Gallery, and Archive modals
+          if (justPressed(4) || justPressed(5)) {
+            const tabDelta = justPressed(5) ? 1 : -1;
+            if (menuCtx.key === 'keybind') {
+              AudioFX.detentClick();
+              KeybindManager.setTab(KeybindManager.getActiveTab() === 'kb' ? 'gp' : 'kb');
+            } else if (menuCtx.key === 'gallery') {
+              const chars = ['sumi', 'peiji', 'mimic', 'h01'];
+              const nextChar = chars[(chars.indexOf(galState.char) + tabDelta + chars.length) % chars.length];
+              AudioFX.detentClick();
+              selectGalleryChar(nextChar);
+              syncMenuFocus(false);
+            } else if (menuCtx.key === 'archive') {
+              const tabs = ['sumi', 'peiji', 'mimic', 'h01', 'acb'];
+              const nextTab = tabs[(tabs.indexOf(archiveTab) + tabDelta + tabs.length) % tabs.length];
+              AudioFX.detentClick();
+              selectArchiveTab(nextTab);
+              syncMenuFocus(false);
+            }
+          }
+          // Right stick smooth scrolling inside Archive / Gallery scrollable panes
+          if (Math.abs(ry) > 0.24) {
+            const scrollDelta = ry * 460 * dt;
+            if (menuCtx.key === 'archive') {
+              const bodyEl = archiveModal.querySelector('.sh-modal-body');
+              if (bodyEl) bodyEl.scrollTop += scrollDelta;
+            } else if (menuCtx.key === 'gallery') {
+              if (galMotionList && isVisibleEl(galMotionList)) galMotionList.scrollTop += scrollDelta;
+            }
+          }
           if (stepY !== 0) stepMenuFocus(stepY);
           else if (stepX !== 0) {
             if (menuCtx.key === 'options' && lastFocusedEl && lastFocusedEl.classList.contains('sh-opt-row')) {
               lastFocusedEl.click();
-            } else if (menuCtx.key === 'gallery' || menuCtx.key === 'archive') {
+            } else if (menuCtx.key === 'gallery' || menuCtx.key === 'archive' || menuCtx.key === 'arena_console' || menuCtx.key === 'keybind' || menuCtx.key === 'reception') {
               stepMenuFocus(stepX);
             }
           }
           if (justPressed(0)) activateMenuFocus(); // A / Cross = Confirm
-          if (justPressed(1) || justPressed(9)) { // B / Circle / Start = Back
+          if (justPressed(1) || justPressed(gpB.pause)) { // B / Circle / Start = Back
             if (menuCtx.key !== 'title') closeActiveModal();
           }
         }
         prevBtns = curBtns;
+        prevStickUp = stickUpNow;
         return;
       }
 
-      // 2. Start / Options Button -> Pause Menu
-      if (justPressed(9)) {
+      // 2. Pause Button -> Pause Menu
+      if (justPressed(gpB.pause)) {
         AudioFX.unlock(); AudioFX.uiClick();
         if (state.mediaOpen) closeMediaXmb();
         else if (state.elevOpen) closeElevatorDial();
         else { pauseModal.classList.add('open'); syncMenuFocus(true); }
         prevBtns = curBtns;
+        prevStickUp = stickUpNow;
         return;
       }
 
@@ -7866,9 +8499,10 @@
         gpHeld.left = false; gpHeld.right = false; gpHeld.down = false; gpHeld.moveMag = 0;
         if (stepX !== 0) stepMediaCat(stepX);
         if (stepY !== 0) stepMediaItem(stepY);
-        if (justPressed(0) || justPressed(3) || justPressed(5)) confirmMediaXmb();
+        if (justPressed(0) || justPressed(gpB.interact) || justPressed(5)) confirmMediaXmb();
         if (justPressed(1)) { AudioFX.uiClick(); closeMediaXmb(); }
         prevBtns = curBtns;
+        prevStickUp = stickUpNow;
         return;
       }
 
@@ -7876,7 +8510,7 @@
       if (state.elevOpen) {
         gpHeld.left = false; gpHeld.right = false; gpHeld.down = false; gpHeld.moveMag = 0;
         if (stepX !== 0) stepElevatorTurret(stepX);
-        if (justPressed(0) || justPressed(3) || justPressed(5)) confirmElevatorTurret();
+        if (justPressed(0) || justPressed(gpB.interact) || justPressed(5)) confirmElevatorTurret();
         if (justPressed(1)) {
           AudioFX.uiClick();
           const wasPeiji = (turretMode === 'peiji');
@@ -7884,10 +8518,11 @@
           if (wasPeiji) triggerPeijiNevermindQuip();
         }
         prevBtns = curBtns;
+        prevStickUp = stickUpNow;
         return;
       }
 
-      // 5. In-World Gameplay Controls
+      // 5. In-World Gameplay Controls (Custom Keybindings + LS Up / A Interact)
       if (!state.transitioning) {
         const analogX = Math.abs(ax) > 0.22 ? ax : 0;
         gpHeld.left = curBtns[14] || analogX < -0.22;
@@ -7896,26 +8531,33 @@
         if (curBtns[14] || curBtns[15]) gpHeld.moveMag = 1.0;
         else gpHeld.moveMag = Math.min(1, Math.abs(analogX));
 
-        // Interact: Y (Triangle) / RB (R1) / D-Pad Up when near interactable
-        if (state.nearInteract && (justPressed(3) || justPressed(5) || justPressed(12))) {
+        // Interact: Left Stick Up (LS↑), A (Cross), custom Interact button, or D-Pad Up when near interactable
+        const wantInteract = state.nearInteract && (stickUpJust || justPressed(0) || justPressed(gpB.interact) || justPressed(12));
+        if (wantInteract) {
           triggerContextInteract();
         } else {
-          if (justPressed(0)) triggerJump();            // A / Cross -> Jump
-          if (justPressed(1) || justPressed(4)) triggerDash(); // B / Circle / LB -> Dash / Slide
-          if (justPressed(2)) triggerBasicAttack();     // X / Square -> Basic Attack
-          if (justPressed(3)) triggerFreezeSkill();     // Y / Triangle -> Freeze Skill (in Arena)
-          if (justPressed(7) || justPressed(6)) triggerUltimate(); // RT / LT -> Ultimate
+          if (justPressed(gpB.jump)) triggerJump();
+          if (justPressed(gpB.dash) || (gpB.dash === 1 && justPressed(4))) triggerDash();
+          if (justPressed(gpB.attack)) triggerBasicAttack();
+          if (justPressed(gpB.skill)) triggerFreezeSkill();
+          if (justPressed(gpB.ult) || (gpB.ult === 7 && justPressed(6))) triggerUltimate();
         }
       } else {
         gpHeld.left = false; gpHeld.right = false; gpHeld.down = false; gpHeld.moveMag = 0;
       }
 
       prevBtns = curBtns;
+      prevStickUp = stickUpNow;
     }
+
+    applyButtonGlyphs();
 
     return {
       poll,
-      isGamepadMode: () => gamepadMode
+      isGamepadMode: () => gamepadMode,
+      getGlyphStyle: () => glyphStyle,
+      refreshGlyphs: applyButtonGlyphs,
+      syncFocusNow: (force = false) => syncMenuFocus(force)
     };
   })();
 
