@@ -1,6 +1,6 @@
 {
-  "version": "50d282e6b2",
-  "updatedAt": "2026-12-12T09:12:37Z",
+  "version": "c52f9ee865",
+  "updatedAt": "2026-12-13T08:49:23Z",
   "files": [
     {
       "id": "bgm_acb_bgm01",
@@ -8,6 +8,14 @@
       "title": "ACB-bgm01",
       "version": "v1",
       "file": "data/bgm/bgm_ACB-bgm01_v1.mp3",
+      "size": 3151872
+    },
+    {
+      "id": "bgm_acb_bgm01",
+      "category": "bgm",
+      "title": "ACB-bgm01",
+      "version": "v2",
+      "file": "data/bgm/bgm_ACB-bgm01_v2.mp3",
       "size": 3151872
     },
     {
