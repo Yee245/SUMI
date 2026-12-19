@@ -1,6 +1,6 @@
 {
-  "version": "18fdf748b9",
-  "updatedAt": "2026-12-19T14:04:24Z",
+  "version": "14b81a4190",
+  "updatedAt": "2026-12-19T14:04:57Z",
   "files": [
     {
       "id": "sfx_door_close",
@@ -113,14 +113,6 @@
       "version": "v1",
       "file": "data/sfx/sfx_select-click-02_v1.mp3",
       "size": 2880
-    },
-    {
-      "id": "sfx_select_scroll",
-      "category": "sfx",
-      "title": "select-scroll",
-      "version": "v1",
-      "file": "data/sfx/sfx_select-scroll_v1.mp3",
-      "size": 4032
     },
     {
       "id": "sfx_select_scroll",
