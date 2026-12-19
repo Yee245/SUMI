@@ -1,6 +1,6 @@
 {
-  "version": "e3c1c3720d",
-  "updatedAt": "2026-12-19T13:23:33Z",
+  "version": "18fdf748b9",
+  "updatedAt": "2026-12-19T14:04:24Z",
   "files": [
     {
       "id": "sfx_door_close",
@@ -121,6 +121,14 @@
       "version": "v1",
       "file": "data/sfx/sfx_select-scroll_v1.mp3",
       "size": 4032
+    },
+    {
+      "id": "sfx_select_scroll",
+      "category": "sfx",
+      "title": "select-scroll",
+      "version": "v2",
+      "file": "data/sfx/sfx_select-scroll_v2.mp3",
+      "size": 19008
     },
     {
       "id": "music_mask",
