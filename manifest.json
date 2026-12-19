@@ -1,47 +1,7 @@
 {
-  "version": "3bf08e2315",
-  "updatedAt": "2026-12-13T09:05:53Z",
+  "version": "e3c1c3720d",
+  "updatedAt": "2026-12-19T13:23:33Z",
   "files": [
-    {
-      "id": "bgm_acb_bgm01",
-      "category": "bgm",
-      "title": "ACB-bgm01",
-      "version": "v2",
-      "file": "data/bgm/bgm_ACB-bgm01_v2.mp3",
-      "size": 3151872
-    },
-    {
-      "id": "bgm_majestic",
-      "category": "bgm",
-      "title": "Majestic",
-      "version": "v1",
-      "file": "data/bgm/bgm_Majestic_v1.mp3",
-      "size": 6855552
-    },
-    {
-      "id": "music_mask",
-      "category": "music",
-      "title": "Mask",
-      "version": "v1",
-      "file": "data/music/music_Mask_v1.mp3",
-      "size": 9003329
-    },
-    {
-      "id": "music_ss12",
-      "category": "music",
-      "title": "SS12",
-      "version": "v1",
-      "file": "data/music/music_SS12_v1.mp3",
-      "size": 3241152
-    },
-    {
-      "id": "music_starlight_weaver",
-      "category": "music",
-      "title": "Starlight-Weaver",
-      "version": "v1",
-      "file": "data/music/music_Starlight-Weaver_v1.mp3",
-      "size": 8469504
-    },
     {
       "id": "sfx_door_close",
       "category": "sfx",
@@ -161,6 +121,54 @@
       "version": "v1",
       "file": "data/sfx/sfx_select-scroll_v1.mp3",
       "size": 4032
+    },
+    {
+      "id": "music_mask",
+      "category": "music",
+      "title": "Mask",
+      "version": "v1",
+      "file": "data/music/music_Mask_v1.mp3",
+      "size": 9003329
+    },
+    {
+      "id": "music_ss12",
+      "category": "music",
+      "title": "SS12",
+      "version": "v1",
+      "file": "data/music/music_SS12_v1.mp3",
+      "size": 3241152
+    },
+    {
+      "id": "music_starlight_weaver",
+      "category": "music",
+      "title": "Starlight-Weaver",
+      "version": "v1",
+      "file": "data/music/music_Starlight-Weaver_v1.mp3",
+      "size": 8469504
+    },
+    {
+      "id": "bgm_acb_bgm01",
+      "category": "bgm",
+      "title": "ACB-bgm01",
+      "version": "v2",
+      "file": "data/bgm/bgm_ACB-bgm01_v2.mp3",
+      "size": 3151872
+    },
+    {
+      "id": "bgm_majestic",
+      "category": "bgm",
+      "title": "Majestic",
+      "version": "v1",
+      "file": "data/bgm/bgm_Majestic_v1.mp3",
+      "size": 6855552
+    },
+    {
+      "id": "bgm_battle01",
+      "category": "bgm",
+      "title": "battle01",
+      "version": "v1",
+      "file": "data/bgm/bgm_battle01_v1.mp3",
+      "size": 2533248
     }
   ]
 }
